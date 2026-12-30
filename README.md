@@ -1,4 +1,4 @@
-# Artículo IBDP – código y figuras (diciembre 2026)
+# uhs_ibdp_fallas — Artículo IBDP: código y figuras (diciembre 2026)
 
 Título de trabajo: *Evaluación probabilística de la reactivación de fallas para el almacenamiento cíclico de hidrógeno calibrada con microsismicidad: prueba retrospectiva en el Illinois Basin–Decatur Project.*
 
