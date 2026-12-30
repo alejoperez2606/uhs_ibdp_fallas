@@ -1,0 +1,12 @@
+{
+  "title": "uhs_ibdp_fallas: evaluación probabilística de la reactivación de fallas para el almacenamiento cíclico de hidrógeno calibrada con microsismicidad (IBDP) – código y datos derivados v1.0",
+  "upload_type": "software",
+  "description": "Código en Python, figuras, tablas derivadas y metadatos (versión 0) de la base de datos del artículo preliminar sobre reactivación de fallas para el almacenamiento subterráneo de hidrógeno (Illinois Basin–Decatur Project, Smeaheia y Frio). Proyecto SGR BPIN 2024000100092, Universidad Nacional de Colombia, grupo SIHIGE. Los datos originales no se incluyen: IBDP (CO2DataShare, DOI 10.11582/2022.00017; ISGS, MGSC Phase III, U.S. DOE DE-FC26-05NT42588) y Smeaheia (CO2DataShare, DOI 10.11582/2021.00012; Gassnova y Equinor).",
+  "creators": [
+    {"name": "Pérez Beltrán, Alejandro", "affiliation": "Universidad Nacional de Colombia"},
+    {"name": "Vargas Jiménez, Carlos Alberto", "affiliation": "Universidad Nacional de Colombia"}
+  ],
+  "license": "MIT",
+  "language": "spa",
+  "keywords": ["almacenamiento subterráneo de hidrógeno", "reactivación de fallas", "microsismicidad", "IBDP", "Smeaheia", "calibración bayesiana aproximada"]
+}
