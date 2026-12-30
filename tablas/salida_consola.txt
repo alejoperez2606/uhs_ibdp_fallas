@@ -1,0 +1,50 @@
+rho_CO2 (kg/m3): 797.0 | masa diaria (t/d): 904 | caudal (m3/d): 1135
+
+D1
+  mu  SHmax_MPa  ISIP_MPa  dPcrit_optimo_MPa
+0.6         50      28.5              -1.64
+0.6         50      31.6               2.92
+0.6         56      28.5              -4.47
+0.6         56      31.6               0.09
+0.6         70      28.5             -11.08
+0.6         70      31.6              -6.51
+0.4         50      28.5              -9.70
+0.4         50      31.6              -3.97
+0.4         56      28.5             -14.77
+0.4         56      31.6              -9.05
+0.4         70      28.5             -26.62
+0.4         70      31.6             -20.90
+
+S2b
+  k_mD  kh_Dm  dP_0.3km  dP_1km  dP_2km  dP_2km_a_2meses
+   50    3.0      1.69    1.10    0.76             0.14
+  100    6.0      0.93    0.63    0.46             0.13
+  200   12.0      0.51    0.36    0.27             0.10
+  400   24.0      0.28    0.20    0.16             0.07
+
+S3b
+  rumbo  buzamiento  dPcrit_mediano  P_VW1  P_2km
+    40          90            2.08   0.32   0.17
+   100          90            2.08   0.32   0.17
+    40          85            2.13   0.31   0.16
+   100          85            2.13   0.32   0.16
+    40          80            2.26   0.28   0.13 
+fracción P_VW1>0,1: 0.19
+
+S7b
+                    parametro   P10   P90  dP_P10  dP_P90  variacion  rho_spearman
+         Azimut de SHmax (°) 63.60 76.40    2.89    3.03       0.14          0.01
+       Presión de poro (MPa) 19.60 20.40    2.69    2.29       0.40         -0.07
+    Gradiente de Sv (MPa/km) 22.60 24.20    2.86    2.12       0.74         -0.11
+                  Fricción μ  0.47  0.73    1.13    3.47       2.35          0.38
+          ISIP / Shmin (MPa) 29.00 34.20    0.58    4.41       3.83          0.57
+Magnitud de SHmax (fracción)  0.10  0.90    4.48    0.50       3.98         -0.57 
+caso base 2.49; MC P10/P50/P90 0.17/2.12/6.08
+
+S5b Smeaheia T estimada: 38.4 °C; gradiente 36.5 °C/km
+
+V1 activas total: 21 entrenamiento: 12 prueba: 9 
+               modelo   AUC  Brier
+Sin calibrar (prior) 0.935  0.179
+     Calibrado (ABC) 0.932  0.106
+posterior mediana: {'mu': 0.46, 'frac_SH': 0.49, 'eta': 0.53}

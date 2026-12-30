@@ -1,0 +1,7 @@
+parametro,P10,P90,dP_P10,dP_P90,variacion,rho_spearman
+Azimut de SHmax (°),63.6,76.4,2.89,3.03,0.14,0.01
+Presión de poro (MPa),19.6,20.4,2.69,2.29,0.4,-0.07
+Gradiente de Sv (MPa/km),22.6,24.2,2.86,2.12,0.74,-0.11
+Fricción μ,0.47,0.73,1.13,3.47,2.35,0.38
+ISIP / Shmin (MPa),29.0,34.2,0.58,4.41,3.83,0.57
+Magnitud de SHmax (fracción),0.1,0.9,4.48,0.5,3.98,-0.57
