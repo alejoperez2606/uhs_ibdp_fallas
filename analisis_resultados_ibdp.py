@@ -71,7 +71,7 @@ POZOS = {"CCS1": (342840.31, 1169576.51), "VW1": (342819.27, 1170609.74), "CCS2"
 fig = plt.figure(figsize=(12, 5.6))
 ax = fig.add_axes([0.06, 0.09, 0.55, 0.84])
 # fondo: elevación del tope del Precámbrico (modelo Petrel 2020) en relieve sombreado
-xs = np.linspace(D.x.min() - 400, D.x.max() + 400, 300); ys = np.linspace(D.y.min() - 400, D.y.max() + 400, 300)
+xs = np.linspace(min(D.x.min(), vpc[:, 0].min()) - 200, max(D.x.max(), vpc[:, 0].max()) + 200, 320); ys = np.linspace(min(D.y.min(), vpc[:, 1].min()) - 200, max(D.y.max(), vpc[:, 1].max()) + 200, 320)
 XX, YY = np.meshgrid(xs, ys)
 ZZ = -griddata(vpc[:, :2], vpc[:, 2], (XX, YY), method="linear")
 from matplotlib.colors import LightSource
@@ -79,6 +79,11 @@ ls = LightSource(azdeg=315, altdeg=40)
 Zm = np.ma.masked_invalid(ZZ)
 cf = ax.contourf(XX / 1000, YY / 1000, Zm, levels=np.arange(1900, 2080, 10), cmap="YlOrBr", alpha=0.55, zorder=0)
 ax.contour(XX / 1000, YY / 1000, Zm, levels=np.arange(1900, 2080, 20), colors="0.55", linewidths=0.4, zorder=1)
+ax.set_facecolor("0.93")
+from scipy.spatial import ConvexHull
+hull = ConvexHull(vpc[:, :2]); hp = vpc[hull.vertices, :2] / 1000
+ax.plot(np.r_[hp[:, 0], hp[0, 0]], np.r_[hp[:, 1], hp[0, 1]], "--", color="0.35", lw=0.9, zorder=1)
+ax.text(hp[:, 0].min() + 0.03, hp[:, 1].max() - 0.12, "límite del modelo\nPetrel 2020", fontsize=7, color="0.3", zorder=4)
 for k, (v, t) in F.items():
     m = (-v[:, 2] > 1900) & (-v[:, 2] < 2100)
     ax.plot(v[m, 0] / 1000, v[m, 1] / 1000, ".", ms=0.7, color="0.25", zorder=2)
@@ -90,7 +95,7 @@ for nom, (px, py) in POZOS.items():
 ax.set_aspect("equal", adjustable="box", anchor="W"); ax.set_xlabel("Este (km, NAD27 Illinois Este)"); ax.set_ylabel("Norte (km)")
 x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim(); fig.canvas.draw()
 mapas.escala(ax, x1 - 1.35, y0 + 0.15, 1.0, alto=0.06)
-mapas.norte(ax, x1 - 0.25, y1 - 0.75, 0.4)
+mapas.norte(ax, x0 + 0.25, y1 - 0.75, 0.4)
 pos = ax.get_position()
 cax1 = fig.add_axes([pos.x1 + 0.012, pos.y0 + pos.height * 0.54, 0.012, pos.height * 0.44]); cax2 = fig.add_axes([pos.x1 + 0.012, pos.y0, 0.012, pos.height * 0.44])
 fig.colorbar(sc, cax=cax1, label="Mw"); fig.colorbar(cf, cax=cax2, label="Tope del Precámbrico (m b.n.m.)")
