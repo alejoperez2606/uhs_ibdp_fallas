@@ -63,23 +63,51 @@ log(f"Profundidad (bajo el nivel del mar): mediana {coma(D.prof.median()/1000)} 
     f"{coma(100*np.nanmean(D.rel_pc > 0), 0)} % bajo el tope del Precámbrico")
 F = leer_fallas()
 
-fig = plt.figure(figsize=(11, 4.6))
-ax = fig.add_subplot(1, 3, (1, 2))
+import mapas
+from pyproj import Transformer
+FT_ = 0.3048
+POZOS = {"CCS1": (342840.31, 1169576.51), "VW1": (342819.27, 1170609.74), "CCS2": (344297.78, 1172918.46),
+         "VW2": (343014.58, 1175049.18)}   # topes del Mt. Simon A (Petrel, NAD27 Illinois Este, ft)
+fig = plt.figure(figsize=(12, 5.6))
+ax = fig.add_axes([0.06, 0.09, 0.55, 0.84])
+# fondo: elevación del tope del Precámbrico (modelo Petrel 2020) en relieve sombreado
+xs = np.linspace(D.x.min() - 400, D.x.max() + 400, 300); ys = np.linspace(D.y.min() - 400, D.y.max() + 400, 300)
+XX, YY = np.meshgrid(xs, ys)
+ZZ = -griddata(vpc[:, :2], vpc[:, 2], (XX, YY), method="linear")
+from matplotlib.colors import LightSource
+ls = LightSource(azdeg=315, altdeg=40)
+Zm = np.ma.masked_invalid(ZZ)
+cf = ax.contourf(XX / 1000, YY / 1000, Zm, levels=np.arange(1900, 2080, 10), cmap="YlOrBr", alpha=0.55, zorder=0)
+ax.contour(XX / 1000, YY / 1000, Zm, levels=np.arange(1900, 2080, 20), colors="0.55", linewidths=0.4, zorder=1)
 for k, (v, t) in F.items():
     m = (-v[:, 2] > 1900) & (-v[:, 2] < 2100)
-    ax.plot(v[m, 0] / 1000, v[m, 1] / 1000, ".", ms=0.8, color="0.45")
-sc = ax.scatter(D.x / 1000, D.y / 1000, c=D.mag, s=2, cmap="viridis", vmin=-1.8, vmax=0.5)
-ax.plot(*CCS1_XY / 1000, "r*", ms=13, mec="k", label="CCS1")
-ax.set_aspect("equal"); ax.set_xlabel("Este (km, State Plane)"); ax.set_ylabel("Norte (km)")
-ax.legend(frameon=False, loc="upper left"); fig.colorbar(sc, ax=ax, label="Mw", shrink=0.8)
-ax.set_title("Eventos relocalizados y fallas mapeadas (1,9–2,1 km)")
-ax2 = fig.add_subplot(1, 3, 3)
+    ax.plot(v[m, 0] / 1000, v[m, 1] / 1000, ".", ms=0.7, color="0.25", zorder=2)
+sc = ax.scatter(D.x / 1000, D.y / 1000, c=D.mag, s=2.5, cmap="viridis", vmin=-1.8, vmax=0.5, zorder=3)
+for nom, (px, py) in POZOS.items():
+    ax.plot(px * FT_ / 1000, py * FT_ / 1000, "^" if nom.startswith("VW") else "*", ms=8 if nom.startswith("VW") else 13,
+            color="w" if nom.startswith("VW") else ("r" if nom == "CCS1" else "orange"), mec="k", zorder=5)
+    ax.text(px * FT_ / 1000 + 0.06, py * FT_ / 1000 + 0.05, nom, fontsize=8, fontweight="bold", zorder=5)
+ax.set_aspect("equal", adjustable="box", anchor="W"); ax.set_xlabel("Este (km, NAD27 Illinois Este)"); ax.set_ylabel("Norte (km)")
+x0, x1 = ax.get_xlim(); y0, y1 = ax.get_ylim(); fig.canvas.draw()
+mapas.escala(ax, x1 - 1.35, y0 + 0.15, 1.0, alto=0.06)
+mapas.norte(ax, x1 - 0.25, y1 - 0.75, 0.4)
+pos = ax.get_position()
+cax1 = fig.add_axes([pos.x1 + 0.012, pos.y0 + pos.height * 0.54, 0.012, pos.height * 0.44]); cax2 = fig.add_axes([pos.x1 + 0.012, pos.y0, 0.012, pos.height * 0.44])
+fig.colorbar(sc, cax=cax1, label="Mw"); fig.colorbar(cf, cax=cax2, label="Tope del Precámbrico (m b.n.m.)")
+ax.set_title("Eventos relocalizados, fallas mapeadas (1,9–2,1 km) y tope del Precámbrico", fontsize=10)
+tr = Transformer.from_crs("EPSG:26771", "EPSG:4326", always_xy=True)
+lon, lat = tr.transform(*POZOS["CCS1"])
+est = mapas.capa("ne_50m_admin_1_states_provinces", lambda p: p.get("admin") == "United States of America")
+mapas.recuadro_ubicacion(fig, [pos.x0 + 0.004, pos.y0 + 0.006, 0.14, 0.25], (-97.5, -80.5, 33.5, 46.5),
+                         [(est, dict(fc="0.93", ec="0.6", lw=0.3, resaltar=lambda p: p.get("name") == "Illinois", fc_res="0.78"))],
+                         (lon, lat), "Decatur")
+ax2 = fig.add_axes([pos.x1 + 0.17, 0.09, 0.98 - pos.x1 - 0.17, 0.84])
 ax2.hist(D.rel_pc.dropna(), bins=np.arange(-250, 400, 20), orientation="horizontal", color="C0")
 ax2.axhline(0, color="k", lw=1); ax2.invert_yaxis()
 ax2.text(ax2.get_xlim()[1] * 0.35, -15, "tope del Precámbrico", fontsize=8)
 ax2.set_ylabel("Profundidad respecto al tope del Precámbrico (m)"); ax2.set_xlabel("Eventos")
-ax2.set_title("Profundidad de los eventos")
-guardar(fig, "R1_catalogo_mapa_profundidad.png")
+ax2.set_title("Profundidad de los eventos", fontsize=10)
+fig.savefig(os.path.join("figuras", "R1_catalogo_mapa_profundidad.png"), bbox_inches="tight"); plt.close(fig)
 
 # ================================================================== R2 Mc y valor b
 def fmd(ax, mag, etiqueta, c):

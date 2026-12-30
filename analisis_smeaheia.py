@@ -97,30 +97,49 @@ sn = (s1 + s3) / 2 + (s1 - s3) / 2 * np.cos(2 * th); tau = (s1 - s3) / 2 * np.si
 print(f"Roca intacta Sognefjord (c=5 MPa, φ=15°): ΔP crítico ≈ {sn - Pp - (tau - c_r) / mu_r:.2f} MPa")
 
 # ---------------- figura
-fig = plt.figure(figsize=(12, 4.6))
-ax = fig.add_subplot(1, 3, 1)
+import mapas
+from pyproj import Transformer
+from matplotlib import cm, colors
+fig = plt.figure(figsize=(12.5, 5.4))
+ax = fig.add_axes([0.05, 0.11, 0.20, 0.80])
 m = L.z_msl > 300
 for c, lab, col in [("OBG_MPa", "Sv", "k"), ("SHMIN_MPa", "Shmin", "C0"), ("PP_MPa", "Pp (hidrostática)", "C2"), ("FG_MPa", "Gradiente de fractura", "C3")]:
     ax.plot(L[c][m], L.z_msl[m], color=col, label=lab, lw=1.3)
 ax.axhline(Z_SOG, color="0.4", ls="--", lw=0.8); ax.text(1, Z_SOG - 25, "tope Sognefjord (32/4-1)", fontsize=8)
 ax.invert_yaxis(); ax.set_xlabel("MPa"); ax.set_ylabel("Profundidad (m b.n.m.)"); ax.legend(frameon=False, fontsize=8)
 ax.set_title("Modelo de esfuerzos (Statoil, 2017)", fontsize=10)
-ax2 = fig.add_subplot(1, 3, 2)
-nombres = set(fal.falla)
+ax2 = fig.add_axes([0.31, 0.11, 0.36, 0.80])
+norm = colors.Normalize(2.5, 5.5); cmap = plt.get_cmap("RdYlBu")
+dpc_map = dict(zip(fal.falla, fal.dpc_P50))
 for nom, g in S.groupby("falla"):
     near = g[(g.z > Z_SOG - 100) & (g.z < Z_SOG + 100)]
-    col = "C3" if nom in ("Main_fault_west",) else ("C1" if nom.startswith(("Ø", "Ã")) or "ygarden" in nom else ("0.35" if nom in nombres else "0.8"))
-    ax2.plot(near.x / 1000, near.y / 1000, ".", ms=1, color=col)
-ax2.plot(558.757, 6732.480, "k^", ms=7); ax2.text(558.9, 6732.6, "32/4-1", fontsize=8)
-ax2.set_aspect("equal"); ax2.set_xlabel("Este (km, UTM 31N)"); ax2.set_ylabel("Norte (km)")
-ax2.plot([], [], "o", ms=4, color="C3", label="Falla principal oeste"); ax2.plot([], [], "o", ms=4, color="C1", label="Øygarden")
-ax2.legend(frameon=False, fontsize=8, loc="lower right", markerscale=1)
+    if nom in dpc_map:
+        ax2.plot(near.x / 1000, near.y / 1000, ".", ms=2.2, color=cmap(norm(dpc_map[nom])), zorder=3)
+    else:
+        ax2.plot(near.x / 1000, near.y / 1000, ".", ms=1, color="0.75", zorder=2)
+ax2.text(558.6, 6720.6, "Vette", fontsize=8.5, ha="center", fontweight="bold", zorder=6)
+ax2.annotate("Øygarden", xy=(575.4, 6734.5), xytext=(566.2, 6735.2), fontsize=8.5, fontweight="bold", arrowprops=dict(arrowstyle="->", lw=0.8), zorder=6)
+ax2.plot(558.757, 6732.480, "k^", ms=8, mfc="w", zorder=5); ax2.text(558.95, 6732.65, "32/4-1", fontsize=8, zorder=5)
+ax2.set_aspect("equal"); ax2.set_xlabel("Este (km, ED50 UTM 31N)"); ax2.set_ylabel("Norte (km)")
+ax2.set_facecolor("#eef4f8")
+x0, x1 = ax2.get_xlim(); y0, y1 = ax2.get_ylim()
+mapas.escala(ax2, x0 + 0.6, y1 - 1.6, 5.0, alto=0.25)
+mapas.norte(ax2, x0 + 9.0, y1 - 3.2, 1.8)
+sm = cm.ScalarMappable(norm=norm, cmap=cmap)
+fig.canvas.draw(); pos = ax2.get_position()
+cax = fig.add_axes([pos.x1 + 0.01, pos.y0, 0.011, pos.height * 0.6])
+fig.colorbar(sm, cax=cax, label="ΔP crítico P50 (MPa)")
 ax2.set_title("Fallas al nivel del tope Sognefjord (±100 m)", fontsize=10)
-ax3 = fig.add_subplot(1, 3, 3)
+tr = Transformer.from_crs("EPSG:23031", "EPSG:4326", always_xy=True)
+lon, lat = tr.transform(558757, 6732480)
+tierra = mapas.capa("ne_10m_land")
+mapas.recuadro_ubicacion(fig, [pos.x0 + pos.width * 0.60, pos.y0 + 0.005, 0.095, 0.27], (1.5, 9.5, 57.8, 63.2),
+                         [(tierra, dict(fc="0.88", ec="0.5", lw=0.3))], (lon, lat), "Smeaheia")
+ax3 = fig.add_axes([pos.x1 + 0.12, 0.11, 0.97 - pos.x1 - 0.12, 0.80])
 top = fal.head(10)
 y = np.arange(len(top))
-ax3.barh(y, top.dpc_P50, xerr=[top.dpc_P50 - top.dpc_P10, top.dpc_P90 - top.dpc_P50], color="C0", ecolor="0.4", capsize=2)
-ax3.set_yticks(y); ax3.set_yticklabels([n.replace("Fault_interpretation_", "FI ").replace("_", " ") for n in top.falla], fontsize=8)
+ax3.barh(y, top.dpc_P50, xerr=[top.dpc_P50 - top.dpc_P10, top.dpc_P90 - top.dpc_P50], color=[cmap(norm(v)) for v in top.dpc_P50], ecolor="0.4", capsize=2, edgecolor="0.3", lw=0.5)
+ax3.set_yticks(y); ax3.set_yticklabels([n.replace("Fault_interpretation_", "FI ").replace("Main_fault_west", "Vette").replace("_", " ") for n in top.falla], fontsize=8)
 ax3.invert_yaxis(); ax3.axvline(0, color="k", lw=0.8); ax3.set_xlabel("ΔP crítico (MPa), P10–P50–P90")
 ax3.set_title("Presión crítica de las fallas mayores", fontsize=10)
-fig.tight_layout(); fig.savefig("figuras/S8_Smeaheia_esfuerzos_fallas.png", bbox_inches="tight"); plt.close(fig)
+fig.savefig("figuras/S8_Smeaheia_esfuerzos_fallas.png", bbox_inches="tight", dpi=200); plt.close(fig)

@@ -30,3 +30,4 @@ Atribución requerida: ISGS, MGSC y U.S. DOE (acuerdo DE-FC26-05NT42588).
 - Inyección mensual de CCS1 digitalizada de la figura 8-1 del informe final (ISGS, 2021).
 - k·h/μ de las pruebas de caída de presión de CCS1: 9531 (2012) y 60 939 (2013) mD·ft/cP.
 - Las fallas del modelo Petrel 2020 se interpretaron con ayuda de la tendencia de la microsismicidad (informe del modelo estático, 2021).
+- `mapas.py`: barra de escala, flecha de norte y mapas de ubicación sin conexión para las figuras R1 y S8. Requiere las capas de Natural Earth (dominio público) en `datos/basemap/`: `ne_50m_admin_1_states_provinces`, `ne_50m_admin_0_countries` y `ne_10m_land` (GeoJSON de github.com/nvkelso/natural-earth-vector).
