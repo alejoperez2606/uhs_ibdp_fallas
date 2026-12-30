@@ -1,0 +1,4 @@
+datos/*
+!datos/LEEME.md
+__pycache__/
+*.pyc
