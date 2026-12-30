@@ -1,10 +1,10 @@
 modelo,AUC,Brier
 Solo distancia (referencia),0.890625,
-Prior (sin calibrar),0.6614583333333334,0.44997411285714284
-"Posterior (calibrado, mismas fallas)",0.6822916666666666,0.2760567262741919
-Dejar-una-fuera: prior,0.6614583333333334,0.4486548963492064
-Dejar-una-fuera: calibrado,0.4635416666666667,0.33707802117636876
-Temporal (calibrado al 30/09/2012): prior,0.65625,0.4495917286507937
-Temporal: calibrado,0.6666666666666666,0.4501316465577516
-"Temporal, solo fallas aún inactivas en el corte: prior",0.8333333333333334,0.24092447395061725
-"Temporal, solo fallas aún inactivas en el corte: calibrado",0.8194444444444444,0.24464069688158518
+Prior (sin calibrar),0.6197916666666666,0.504149365952381
+"Posterior (calibrado, mismas fallas)",0.6276041666666666,0.34702017771953886
+Dejar-una-fuera: prior,0.609375,0.5028100346031746
+Dejar-una-fuera: calibrado,0.5052083333333334,0.3983484794976932
+Temporal (calibrado al 30/09/2012): prior,0.6197916666666666,0.5036876587301587
+Temporal: calibrado,0.6302083333333334,0.4679441234123726
+"Temporal, solo fallas aún inactivas en el corte: prior",0.7361111111111112,0.28752979185185185
+"Temporal, solo fallas aún inactivas en el corte: calibrado",0.7222222222222222,0.2687252000284546

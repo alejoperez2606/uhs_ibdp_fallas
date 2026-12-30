@@ -1,11 +1,11 @@
 sitio,conjunto,repositorio,doi,tamano,licencia,uso,prioridad,estado
-IBDP,Seismic Event Catalog,CO2DataShare,10.11582/2022.00017,9 MiB,IBDP Dataset License (CC BY),Calibracion y validacion del articulo,Alta,Pendiente de descarga (enero semana 1)
-IBDP,Horizons and faults from Petrel,CO2DataShare,10.11582/2022.00017,7.3 MiB,IBDP Dataset License (CC BY),Geometria de fallas,Alta,Pendiente de descarga (enero semana 1)
-IBDP,Reports,CO2DataShare,10.11582/2022.00017,278.7 MiB,IBDP Dataset License (CC BY),Caudales diarios esfuerzos mecanismos focales,Media,Pendiente
-IBDP,Well Information,CO2DataShare,10.11582/2022.00017,307.4 MiB,IBDP Dataset License (CC BY),Permeabilidad porosidad espesor,Media,Febrero
+IBDP,Seismic Event Catalog,CO2DataShare,10.11582/2022.00017,9 MiB,IBDP Dataset License (CC BY),Calibracion y validacion del articulo,Alta,Descargado y procesado (29 dic 2026)
+IBDP,Horizons and faults from Petrel,CO2DataShare,10.11582/2022.00017,7.3 MiB,IBDP Dataset License (CC BY),Geometria de fallas,Alta,Descargado y procesado (29 dic 2026)
+IBDP,Reports,CO2DataShare,10.11582/2022.00017,278.7 MiB,IBDP Dataset License (CC BY),Caudales diarios esfuerzos mecanismos focales,Media,"Descargado; usados informe final, geomecánica fase 4 y modelo estático (29 dic 2026)"
+IBDP,Well Information,CO2DataShare,10.11582/2022.00017,307.4 MiB,IBDP Dataset License (CC BY),Permeabilidad porosidad espesor,Media,"Descargado; usados topes, desviaciones, PEX y pruebas de caída de presión (29 dic 2026)"
 IBDP,Seismic / GIS / Petrel model,CO2DataShare,10.11582/2022.00017,>60 GiB,IBDP Dataset License (CC BY),No necesario,Baja,No se descarga
-Smeaheia,Geomechanical stress temperature and pressure data,CO2DataShare,10.11582/2021.00012,329.6 KiB,Smeaheia Dataset License (CC BY),Esfuerzos y temperatura,Alta,Pendiente (enero)
-Smeaheia,Well logs,CO2DataShare,10.11582/2021.00012,1.6 MiB,Smeaheia Dataset License (CC BY),Propiedades del reservorio,Alta,Pendiente (enero)
-Smeaheia,Fault sticks,CO2DataShare,10.11582/2021.00012,552.5 KiB,Smeaheia Dataset License (CC BY),Fallas Vette y Oygarden,Alta,Pendiente (enero)
+Smeaheia,Geomechanical stress temperature and pressure data,CO2DataShare,10.11582/2021.00012,329.6 KiB,Smeaheia Dataset License (CC BY),Esfuerzos y temperatura,Alta,Descargado y procesado (29 dic 2026)
+Smeaheia,Well logs,CO2DataShare,10.11582/2021.00012,1.6 MiB,Smeaheia Dataset License (CC BY),Propiedades del reservorio,Alta,Descargado y procesado (29 dic 2026)
+Smeaheia,Fault sticks,CO2DataShare,10.11582/2021.00012,552.5 KiB,Smeaheia Dataset License (CC BY),Fallas Vette y Oygarden,Alta,Descargado y procesado (29 dic 2026)
 Smeaheia,Reports + Well reports + Simulation models,CO2DataShare,10.11582/2021.00012,~98 MiB,Smeaheia Dataset License (CC BY),Contexto y modelo de flujo,Media,Febrero
 Frio,Frio Brine Project Data,NETL EDX,10.18141/1784277,~402 MB,Publico (NETL EDX),Modelo de flujo y pluma,Media,Febrero

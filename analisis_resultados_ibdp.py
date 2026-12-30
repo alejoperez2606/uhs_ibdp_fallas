@@ -34,7 +34,17 @@ def guardar(fig, nombre):
 INI, FIN = pd.Timestamp("2011-11-17"), pd.Timestamp("2014-11-26")   # inyección de CCS1
 CCS2_INI = pd.Timestamp("2017-04-07")                              # inicio de CCS2 (fin de la ventana)
 T1 = pd.Timestamp("2012-09-30")                                     # corte de la validación temporal
-MASA_T, Z_EV, PP0, ISIP, DP_VW1, R_VW1 = 999_215, 1.95, 20.0, 31.6, 1.14, 305.0
+MASA_T, Z_EV, PP0, ISIP, DP_VW1 = 999_215, 1.95, 20.0, 31.6, 1.14
+# Distancia CCS1–VW1 en el Mt. Simon a partir de los topes de Petrel (Well Information): 315 m
+R_VW1 = float(np.hypot(342840.31 - 342819.27, 1169576.51 - 1170609.74) * 0.3048)
+# Inyección mensual de CCS1 (kt), digitalizada de la figura 8-1 del informe final (ISGS, 2021),
+# de noviembre de 2011 a noviembre de 2014, escalada al total de 999 215 t
+INY_MENSUAL_KT = [6.8, 27.0, 29.3, 27.3, 23.4, 29.2, 25.2, 28.9, 29.8, 31.8, 23.7, 23.2, 29.7, 24.6, 31.6, 28.5,
+                  17.4, 31.1, 28.3, 21.3, 27.2, 30.1, 28.4, 25.7, 29.5, 35.5, 31.0, 20.1, 25.9, 28.3, 32.2, 28.4,
+                  31.0, 30.6, 30.4, 17.8, 26.1]
+# Régimen: el informe geomecánico de fase 4 indica régimen normal con intervalos de transición a
+# rumbo-deslizante en el Mt. Simon inferior, por lo que SHmax se muestrea entre Shmin y el límite friccional
+REGIMEN_AMPLIO = True
 D_ACT, N_ACT, R_MIN = 50.0, 10, 150.0       # criterio de activación y radio mínimo del modelo de presión
 mD, h, phi, mu_b, ct = 0.987e-15, 60.0, 0.20, 0.7e-3, 9e-10
 salida = []
@@ -106,12 +116,20 @@ log(f"Fracción de eventos durante la inyección: {coma(100*len(I_iny)/len(I), 0
 dias = (FIN - INI).days
 rho = CP.PropsSI("D", "T", 50 + 273.15, "P", 21.1e6, "CarbonDioxide")
 Q = MASA_T / dias * 1000 / rho / 86400
-tc, qq = np.array([0.0, dias * 86400.0]), np.array([Q, 0.0])
+meses = pd.date_range("2011-11-01", periods=len(INY_MENSUAL_KT), freq="MS")
+ini_m = [max(m, INI) for m in meses]; fin_m = [min(m + pd.offsets.MonthBegin(1), FIN) for m in meses]
+dur = np.array([(b - a).days for a, b in zip(ini_m, fin_m)], float)
+masa = np.array(INY_MENSUAL_KT) / np.sum(INY_MENSUAL_KT) * MASA_T
+q_m = masa * 1000 / rho / (dur * 86400)                       # m3/s en el reservorio
+tc = np.array([(a - INI).days * 86400.0 for a in ini_m] + [dias * 86400.0])
+qq = np.r_[q_m, 0.0]
+log(f"Caudal medio {coma(Q*86400, 0)} m3/d; mensual entre {coma(q_m.min()*86400, 0)} y {coma(q_m.max()*86400, 0)} m3/d")
 def dp_theis(r, t_s, k):
     return ia.theis_superposicion(max(r, R_MIN), [t_s], tc, qq, k, h, phi, mu_b, ct)[0] / 1e6
 # permeabilidad que reproduce el máximo medido en VW1 (1,14 MPa a ~305 m al final de la inyección)
 k_cal = brentq(lambda kk: dp_theis(R_VW1, dias * 86400.0 - 1, kk * mD) - DP_VW1, 10, 1000)
-log(f"k que reproduce VW1: {coma(k_cal, 0)} mD (k·h = {coma(k_cal*h/1000, 1)} D·m); densidad CO2 {coma(rho, 0)} kg/m3")
+log(f"k que reproduce VW1 ({coma(R_VW1, 0)} m): {coma(k_cal, 0)} mD (k·h = {coma(k_cal*h/1000, 1)} D·m); densidad CO2 {coma(rho, 0)} kg/m3")
+log(f"k·h/μ del modelo: {coma(k_cal*h/0.3048/(mu_b*1e3), 0)} mD·ft/cP (pruebas de caída de presión en CCS1: 9531 en 2012 y 60 939 en 2013)")
 K = k_cal * mD
 P = np.c_[D.x, D.y, D.prof]
 filas = []
@@ -146,6 +164,9 @@ def act_het(fallas, dp, esc, seed):
 def muestrear(n, seed):
     rng = np.random.default_rng(seed)
     e = ia.muestrear_parametros(n, prior, rng)
+    if REGIMEN_AMPLIO:
+        lim = ia.limite_friccional(e.Pp.values, e.Sh.values, e.mu.values)
+        e["SH"] = e.Sh + e.frac_SH * np.clip(lim - e.Sh, 0, None)
     e["sig"] = rng.uniform(0, 0.15, n)
     return e
 def calibrar(fallas, dp, ob, n, seed, aceptar=0.02):
