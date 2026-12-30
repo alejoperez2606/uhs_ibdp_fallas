@@ -83,7 +83,6 @@ ax.set_facecolor("0.93")
 from scipy.spatial import ConvexHull
 hull = ConvexHull(vpc[:, :2]); hp = vpc[hull.vertices, :2] / 1000
 ax.plot(np.r_[hp[:, 0], hp[0, 0]], np.r_[hp[:, 1], hp[0, 1]], "--", color="0.35", lw=0.9, zorder=1)
-ax.text(hp[:, 0].min() + 0.03, hp[:, 1].max() - 0.12, "límite del modelo\nPetrel 2020", fontsize=7, color="0.3", zorder=4)
 for k, (v, t) in F.items():
     m = (-v[:, 2] > 1900) & (-v[:, 2] < 2100)
     ax.plot(v[m, 0] / 1000, v[m, 1] / 1000, ".", ms=0.7, color="0.25", zorder=2)

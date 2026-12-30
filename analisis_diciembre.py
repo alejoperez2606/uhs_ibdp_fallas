@@ -79,7 +79,7 @@ for ax, mu in zip(axs, (0.6, 0.4)):
             filas_d1.append([mu, SH, Sh, round(float(dpcrit_optimo(SH, Sh, mu, Sv_ev, PP0)), 2)])
 axs[0].set_ylabel("Shmin = ISIP (MPa)")
 fig.colorbar(cf, ax=axs, label="ΔP crítico de la falla vertical mejor orientada (MPa)", shrink=0.9)
-fig.suptitle("D1. La sismicidad con ΔP ≤ 1,14 MPa exige ISIP baja, SHmax cerca del límite friccional o fricción < 0,6", fontsize=10)
+fig.suptitle("La sismicidad con ΔP ≤ 1,14 MPa exige ISIP baja, SHmax cerca del límite friccional o fricción < 0,6", fontsize=10)
 fig.savefig("figuras/D1_reconciliacion_Guo2025.png", bbox_inches="tight"); plt.close(fig)
 d1 = pd.DataFrame(filas_d1, columns=["mu", "SHmax_MPa", "ISIP_MPa", "dPcrit_optimo_MPa"])
 d1.to_csv("tablas/D1_reconciliacion.csv", index=False)
@@ -110,15 +110,15 @@ for kk, c in zip(ks, ["C3", "C1", "C0", "C2"]):
 axs[0].axhline(DP_VW1, color="k", ls="--", lw=1)
 axs[0].text(4.0, DP_VW1 + 0.05, "máx. medido en VW1: 1,14 MPa", fontsize=8)
 axs[0].axvspan(1.6, 2.4, color="0.9")
-axs[0].text(2.0, axs[0].get_ylim()[1] * 0.9 if axs[0].get_ylim()[1] > 0 else 1, "cúmulo\nsísmico", ha="center", fontsize=8)
+axs[0].text(2.0, axs[0].get_ylim()[1] * 0.9 if axs[0].get_ylim()[1] > 0 else 1, "cluster", ha="center", fontsize=8)
 axs[0].set_xlabel("Distancia a CCS1 (km)"); axs[0].set_ylabel("ΔP al final de la inyección (MPa)")
 axs[0].legend(frameon=False, fontsize=8); axs[0].set_title("Perfil de presión (nov 2014)")
 axs[1].axvspan(0, dias / 365.25, color="0.93")
 axs[1].axvline(60 / 365.25, color="k", lw=0.8, ls=":")
 axs[1].text(60 / 365.25 + 0.03, axs[1].get_ylim()[1] * 0.85, "primeros eventos\nlocalizados (~2 meses)", fontsize=7)
 axs[1].set_xlabel("Años desde el inicio de la inyección"); axs[1].set_ylabel("ΔP a 2 km (MPa)")
-axs[1].set_title("Presión en el cúmulo sísmico (2 km)")
-fig.suptitle(f"S2b. Inyección real de IBDP (999 215 t en {dias} días, {coma(masa_d / 1000, 2)} kt/d): la presión que llega a 2 km depende de la transmisividad", fontsize=10)
+axs[1].set_title("Presión en el cluster (2 km)")
+fig.suptitle(f"Inyección real de IBDP (999 215 t en {dias} días, {coma(masa_d / 1000, 2)} kt/d): la presión que llega a 2 km depende de la transmisividad", fontsize=10)
 guardar(fig, "S2b_presion_inyeccion_IBDP.png")
 s2b = pd.DataFrame(filas_s2, columns=["k_mD", "kh_Dm", "dP_0.3km", "dP_1km", "dP_2km", "dP_2km_a_2meses"])
 s2b.to_csv("tablas/S2b_presion_IBDP.csv", index=False)
@@ -146,7 +146,7 @@ for ax, Z, cm, tt, lab in [(axs[0], med, "viridis_r", "ΔP crítico mediano", "M
     for a in (40, 100):
         ax.axvline(a, color="w", ls=":", lw=1)
 axs[0].set_ylabel("Buzamiento (°)")
-fig.suptitle("S3b. A 1,95 km y con las restricciones publicadas, las fallas subverticales a ~30° de SHmax (N70°E) siguen siendo las más susceptibles", fontsize=10)
+fig.suptitle("A 1,95 km y con las restricciones publicadas, las fallas subverticales a ~30° de SHmax (N70°E) siguen siendo las más susceptibles", fontsize=10)
 guardar(fig, "S3b_susceptibilidad_1p95km.png")
 idx = np.argsort(med.ravel())[:5]
 s3b = pd.DataFrame([[rumbos[i % len(rumbos)], buzs[i // len(rumbos)], med.ravel()[i], p_vw1.ravel()[i], p_2km.ravel()[i]] for i in idx],
@@ -187,7 +187,7 @@ ax.axvline(b0, color="k", lw=1); ax.axvline(0, color="C3", ls=":", lw=1); ax.axv
 ax.text(DP_VW1 + 0.05, len(s7b) - 0.6, "1,14 MPa", fontsize=7)
 ax.legend(frameon=False, fontsize=8, loc="lower right")
 ax.set_xlabel("ΔP crítico (MPa), falla vertical N40°E a 1,95 km")
-ax.set_title(f"S7b. Con la ISIP como incógnita, la fricción, SHmax y la ISIP controlan el resultado (caso base {coma(b0, 1)} MPa)", fontsize=9)
+ax.set_title(f"Con la ISIP como incógnita, la fricción, SHmax y la ISIP controlan el resultado (caso base {coma(b0, 1)} MPa)", fontsize=9)
 guardar(fig, "S7b_sensibilidad_ISIP.png")
 s7b.round(2).to_csv("tablas/S7b_sensibilidad.csv", index=False)
 p10, p50, p90 = np.percentile(dmc, [10, 50, 90])
@@ -219,7 +219,7 @@ for _, s in sitios.iterrows():
     ax.annotate(s.sitio, (s.T_C, y), xytext=(7, 5), textcoords="offset points", fontsize=8)
 ax.set_xlim(20, 180); ax.set_ylim(0, 320)
 ax.set_xlabel("Temperatura del reservorio (°C)"); ax.set_ylabel("Salinidad (g/L)")
-ax.set_title("S5b. Los tres acuíferos del estudio están en la ventana de riesgo microbiano alto", fontsize=10)
+ax.set_title("Los tres acuíferos del estudio están en la ventana de riesgo microbiano alto", fontsize=10)
 guardar(fig, "S5b_ventana_microbiana_3sitios.png")
 sitios.round(1).to_csv("tablas/S5b_ventana.csv", index=False)
 
@@ -259,18 +259,14 @@ met = pd.DataFrame([
     ["Calibrado (ABC)", ia.auc(p_post_fin, o_pru), ia.brier(p_post_fin, o_pru)],
 ], columns=["modelo", "AUC", "Brier"]).round(3)
 met.to_csv("tablas/V1_metricas_sinteticas.csv", index=False)
-fig, axs = plt.subplots(1, 4, figsize=(13, 3.3))
-for ax, (par, nom) in zip(axs[:3], [("mu", "Fricción μ"), ("frac_SH", "Magnitud de SHmax (fracción)"), ("eta", "Transmisión η")]):
+fig, axs = plt.subplots(1, 3, figsize=(11, 3.3))
+for ax, (par, nom) in zip(axs, [("mu", "Fricción μ"), ("frac_SH", "Magnitud de SHmax (fracción)"), ("eta", "Transmisión η")]):
     ax.hist(cal["esc"][par], bins=30, density=True, color="0.8", label="prior")
     ax.hist(cal["aceptados"][par], bins=30, density=True, color="C0", alpha=0.8, label="posterior")
     ax.axvline(verdad[par], color="C3", lw=2, label="valor verdadero")
     ax.set_title(nom, fontsize=9); ax.set_yticks([])
 axs[0].legend(frameon=False, fontsize=7)
-x = np.arange(2)
-axs[3].bar(x - 0.2, met.AUC, 0.4, label="AUC", color="C2"); axs[3].bar(x + 0.2, met.Brier, 0.4, label="Brier", color="C1")
-axs[3].set_xticks(x); axs[3].set_xticklabels(["sin calibrar", "calibrado"]); axs[3].set_ylim(0, 1)
-axs[3].legend(frameon=False, fontsize=7); axs[3].set_title("Fallas de prueba (no usadas)", fontsize=9)
-fig.suptitle("V1. Verificación con datos sintéticos: la calibración recupera la fricción y mejora el puntaje de Brier; SHmax y η no se separan sin datos adicionales", fontsize=10)
+fig.suptitle("Verificación con datos sintéticos: la calibración recupera la fricción; SHmax y η no se separan sin datos adicionales", fontsize=10)
 guardar(fig, "V1_verificacion_calibracion.png")
 
 # ---------------------------------------------------------------------------
