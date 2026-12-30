@@ -1,5 +1,5 @@
 sitio,T_C,sal,sal_min,sal_max
-IBDP (Mt. Simon),50.0,180.0,180,200
-Frio (Frio C),53.0,93.0,93,93
-Smeaheia (Sognefjord; salinidad supuesta),47.7,,35,100
-Pleasant Bayou (referencia),153.0,131.0,131,131
+IBDP (Mt. Simon),50.0,180.0,180.0,200.0
+Frio (Frio C),53.0,93.0,93.0,93.0
+Smeaheia (Sognefjord; salinidad por registros),47.7,72.0,54.9,97.4
+Pleasant Bayou (referencia),153.0,131.0,131.0,131.0

@@ -200,10 +200,30 @@ T_fact = 6 + (37 - 6) / (1020 - 82) * (Z_SOG - 82)
 T_conc = 51.5 + (62.6 - 51.5) / 300 * (Z_SOG - 1200)
 T_sm = (T_fact + T_conc) / 2
 grad_sm = (62.6 - 51.5) / 300
+# Salinidad de Smeaheia estimada con registros del pozo 32/4-1 (ley de Archie, Sw = 1, a = 1, n = 2) en arenas limpias
+# saturadas de agua de la Fm Sognefjord (1238–1400 m MD, GR < 45 API, PHIT > 0,22); Rw llevado a 75 °F con Arps (1953)
+# y convertido a NaCl equivalente con la aproximación de Bateman y Konen (1977). m = 1,8 / 2,0 / 2,2.
+def salinidad_smeaheia():
+    import lasio
+    ruta = os.path.join("datos", "smeaheia", "Well_Logs", "data", "32 4-1")
+    if not os.path.exists(ruta):
+        return None
+    d = lasio.read(ruta, ignore_header_errors=True).df().reset_index()
+    s_ = d[(d.DEPT >= 1238) & (d.DEPT <= 1400) & (d.GR < 45) & (d.PHIT > 0.22) & (d.HRD > 0)].dropna(subset=["HRD", "PHIT"])
+    TF = T_sm * 9 / 5 + 32
+    res = {}
+    for m_ in (1.8, 2.0, 2.2):
+        rw = s_.HRD * s_.PHIT ** m_
+        rw75 = rw * (TF + 6.77) / (75 + 6.77)
+        res[m_] = float(np.median(10 ** ((3.562 - np.log10(rw75 - 0.0123)) / 0.955) / 1000))
+    return res, len(s_)
+_sal = salinidad_smeaheia()
+SAL_SM = (_sal[0][1.8], _sal[0][2.0], _sal[0][2.2]) if _sal else (35, 67.5, 100)
+print("Salinidad Smeaheia (g/L, m = 1,8/2,0/2,2):", [round(v) for v in SAL_SM], "muestras:", _sal[1] if _sal else 0)
 sitios = pd.DataFrame([
     ["IBDP (Mt. Simon)", 50, 180, 180, 200],
     ["Frio (Frio C)", 53, 93, 93, 93],
-    ["Smeaheia (Sognefjord; salinidad supuesta)", T_sm, None, 35, 100],
+    ["Smeaheia (Sognefjord; salinidad por registros)", T_sm, SAL_SM[1], SAL_SM[0], SAL_SM[2]],
     ["Pleasant Bayou (referencia)", 153, 131, 131, 131],
 ], columns=["sitio", "T_C", "sal", "sal_min", "sal_max"])
 fig, ax = plt.subplots(figsize=(8, 4.5))
